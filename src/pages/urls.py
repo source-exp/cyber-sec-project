@@ -1,7 +1,7 @@
 from django.urls import path
 
-from .views import homePageView
+from .views import feed
 
 urlpatterns = [
-    path('', homePageView, name='home')
+    path('', feed, name='feed'),
 ]

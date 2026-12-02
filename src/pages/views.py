@@ -1,7 +1,8 @@
 from django.http import HttpResponse
+from django.shortcuts import render
+from .models import Post
 
 
-# Create your views here.
-
-def homePageView(request):
-    return HttpResponse('Hello Web!')
+def feed(request):
+    posts = Post.objects.all().order_by("-created_at")
+    return render(request, "pages/feed.html", {"posts": posts})

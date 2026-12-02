@@ -7,18 +7,24 @@
 <body>
     <h1>Feed</h1>
 
-    <form method="post">
-        {% csrf_token %}
-        <p>
-            <label for="author">Name</label><br>
-            <input id="author" name="author" maxlength="50" required>
-        </p>
-        <p>
-            <label for="text">Post</label><br>
-            <textarea id="text" name="text" maxlength="280" required></textarea>
-        </p>
-        <button type="submit">Post</button>
-    </form>
+    {% if user.is_authenticated %}
+        <p>Logged in as {{ user.username }}</p>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Log out</button>
+        </form>
+
+        <form method="post">
+            {% csrf_token %}
+            <p>
+                <label for="text">Post</label><br>
+                <textarea id="text" name="text" maxlength="280" required></textarea>
+            </p>
+            <button type="submit">Post</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Log in</a> or <a href="{% url 'register' %}">create an account</a> to post.</p>
+    {% endif %}
 
     {% if error %}
         <p>{{ error }}</p>

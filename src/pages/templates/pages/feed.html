@@ -7,6 +7,23 @@
 <body>
     <h1>Feed</h1>
 
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label for="author">Name</label><br>
+            <input id="author" name="author" maxlength="50" required>
+        </p>
+        <p>
+            <label for="text">Post</label><br>
+            <textarea id="text" name="text" maxlength="280" required></textarea>
+        </p>
+        <button type="submit">Post</button>
+    </form>
+
+    {% if error %}
+        <p>{{ error }}</p>
+    {% endif %}
+
     {% for post in posts %}
         <article>
             <p><strong>{{ post.author }}</strong></p>

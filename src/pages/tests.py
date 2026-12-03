@@ -27,6 +27,34 @@ class FeedTest(TestCase):
         self.assertRedirects(response, "/login/")
         self.assertEqual(Post.objects.count(), 0)
 
+    def test_user_can_delete_another_users_post(self):
+        alice = User.objects.create_user(username="alice", password="test-password")
+        bob_post = Post.objects.create(author="bob", text="Bob's post")
+        self.client.force_login(alice)
+
+        response = self.client.post(f"/posts/{bob_post.id}/delete/")
+
+        self.assertRedirects(response, "/")
+        self.assertFalse(Post.objects.filter(id=bob_post.id).exists())
+
+    def test_user_can_delete_own_post(self):
+        alice = User.objects.create_user(username="alice", password="test-password")
+        alice_post = Post.objects.create(author="alice", text="Alice's post")
+        self.client.force_login(alice)
+
+        response = self.client.post(f"/posts/{alice_post.id}/delete/")
+
+        self.assertRedirects(response, "/")
+        self.assertFalse(Post.objects.filter(id=alice_post.id).exists())
+
+    def test_guest_must_log_in_to_delete_a_post(self):
+        post = Post.objects.create(author="alice", text="Alice's post")
+
+        response = self.client.post(f"/posts/{post.id}/delete/")
+
+        self.assertRedirects(response, "/login/")
+        self.assertTrue(Post.objects.filter(id=post.id).exists())
+
     def test_empty_post_is_not_added(self):
         user = User.objects.create_user(username="alice", password="test-password-123")
         self.client.force_login(user)

@@ -1,6 +1,6 @@
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from .models import Post
 
 
@@ -22,6 +22,22 @@ def feed(request):
 
     posts = Post.objects.all().order_by("-created_at")
     return render(request, "pages/feed.html", {"posts": posts, "error": error})
+
+
+def delete_post(request, post_id):
+    if not request.user.is_authenticated:
+        return redirect("login")
+
+    # Broken access control: the post owner is not checked.
+    post = get_object_or_404(Post, id=post_id)
+
+    # Fixed version:
+    # post = get_object_or_404(Post, id=post_id, author=request.user.username)
+
+    if request.method == "POST":
+        post.delete()
+
+    return redirect("/")
 
 
 def register(request):

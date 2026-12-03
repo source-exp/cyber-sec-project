@@ -35,6 +35,12 @@
             <p><strong>{{ post.author }}</strong></p>
             <p>{{ post.text }}</p>
             <small>{{ post.created_at }}</small>
+            {% if user.is_authenticated and post.author == user.username %}
+                <form method="post" action="{% url 'delete_post' post.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Delete</button>
+                </form>
+            {% endif %}
         </article>
     {% empty %}
         <p>No posts.</p>

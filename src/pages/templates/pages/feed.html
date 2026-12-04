@@ -26,6 +26,14 @@
         <p><a href="{% url 'login' %}">Log in</a> or <a href="{% url 'register' %}">create an account</a> to post.</p>
     {% endif %}
 
+    <form method="get">
+        <p>
+            <label for="q">Search posts</label><br>
+            <input type="text" id="q" name="q" value="{{ q }}">
+            <button type="submit">Search</button>
+        </p>
+    </form>
+
     {% if error %}
         <p>{{ error }}</p>
     {% endif %}

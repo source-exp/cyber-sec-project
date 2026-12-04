@@ -6,6 +6,7 @@ from .models import Post
 
 def feed(request):
     error = ""
+    q = request.GET.get("q", "")
 
     if request.method == "POST":
         text = request.POST.get("text", "").strip()
@@ -20,8 +21,21 @@ def feed(request):
             Post.objects.create(author=request.user.username, text=text)
             return redirect("/")
 
-    posts = Post.objects.all().order_by("-created_at")
-    return render(request, "pages/feed.html", {"posts": posts, "error": error})
+    if q:
+        # Injection: the search term is concatenated into the SQL query.
+        posts = Post.objects.raw(
+            "SELECT * FROM pages_post WHERE text LIKE '%" + q + "%' ORDER BY created_at DESC"
+        )
+
+        # Fixed version:
+        # posts = Post.objects.raw(
+        #     "SELECT * FROM pages_post WHERE text LIKE %s ORDER BY created_at DESC",
+        #     ["%" + q + "%"],
+        # )
+    else:
+        posts = Post.objects.all().order_by("-created_at")
+
+    return render(request, "pages/feed.html", {"posts": posts, "error": error, "q": q})
 
 
 def delete_post(request, post_id):

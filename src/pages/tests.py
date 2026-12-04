@@ -12,6 +12,16 @@ class FeedTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "First post")
 
+    def test_search_shows_matching_posts(self):
+        Post.objects.create(author="alice", text="First post")
+        Post.objects.create(author="bob", text="Another post")
+
+        response = self.client.get("/", {"q": "First"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "First post")
+        self.assertNotContains(response, "Another post")
+
     def test_logged_in_user_can_add_post(self):
         user = User.objects.create_user(username="alice", password="test-password-123")
         self.client.force_login(user)

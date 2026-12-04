@@ -57,6 +57,17 @@ class FeedTest(TestCase):
         self.assertRedirects(response, "/")
         self.assertFalse(Post.objects.filter(id=alice_post.id).exists())
 
+    def test_post_deletion_is_not_logged(self):
+        alice = User.objects.create_user(username="alice")
+        alice_post = Post.objects.create(author="alice", text="Alice's post")
+        self.client.force_login(alice)
+
+        with self.assertNoLogs("security", level="WARNING"):
+            response = self.client.post(f"/posts/{alice_post.id}/delete/")
+
+        self.assertRedirects(response, "/")
+        self.assertFalse(Post.objects.filter(id=alice_post.id).exists())
+
     def test_guest_must_log_in_to_delete_a_post(self):
         post = Post.objects.create(author="alice", text="Alice's post")
 

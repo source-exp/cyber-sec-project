@@ -1,7 +1,11 @@
+import logging
+
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import Post
+
+security_logger = logging.getLogger("security")
 
 
 def feed(request):
@@ -49,7 +53,18 @@ def delete_post(request, post_id):
     # post = get_object_or_404(Post, id=post_id, author=request.user.username)
 
     if request.method == "POST":
+        # Security Logging and Monitoring Failures: the deletion of a post is not logged.
         post.delete()
+
+        # Fixed version:
+        #
+        # post.delete()
+        #
+        # security_logger.warning(
+        #     "post_deleted user=%s post_id=%s",
+        #     request.user.username,
+        #     post_id,
+        # )
 
     return redirect("/")
 
